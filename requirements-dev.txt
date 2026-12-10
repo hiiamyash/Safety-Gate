@@ -1,0 +1,9 @@
+# Tests, lint and the results notebook. Install with: pip install -r requirements-dev.txt
+-r requirements.txt
+pytest>=8
+pytest-asyncio>=0.23
+ruff>=0.6
+matplotlib>=3.8        # eval/notebooks/build_results.py charts
+nbformat>=5
+nbclient>=0.10
+ipykernel>=6

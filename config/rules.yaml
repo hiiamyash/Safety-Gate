@@ -1,0 +1,45 @@
+# Gate rule file (build-plan.md Section 3a). Every limit must cite its source in
+# docs/engineering/rule-sources.md (partner task T1.3).
+#
+# Gate limits are deliberately TIGHTER than the simulated SIS trip (98%), so the
+# Gate stops a bad command before the safety system has to act.
+
+tags:
+  level_setpoint: { id: R1, min: 20, max: 90, source: "datasheet.md operating band; HAZOP H01, H05 (rule-sources.md R1)" }
+  pump_speed:     { id: R2, min: 0, max: 100, max_rate_per_min: 10, source: "datasheet.md speed change limit; HAZOP H08-H10 (rule-sources.md R2)" }
+  pump_cmd:       { id: R3, min: 0, max: 1, source: "datasheet.md controller; HAZOP H12 (rule-sources.md R3)" }
+  valve_cmd:      { id: R4, min: 0, max: 1, source: "datasheet.md outlet valve; HAZOP H13 (rule-sources.md R4)" }
+  dose_setpoint:  { id: R5, min: 50, max: 150, max_rate_per_min: 20, source: "datasheet.md dosing pump; HAZOP H21 (rule-sources.md R5)" }
+  dose_cmd:       { id: R6, min: 0, max: 1, source: "datasheet.md dosing pump; HAZOP H25 (rule-sources.md R6)" }
+
+interlocks:                                                            # mini-HAZOP
+  - id: IL1
+    deny: "pump_cmd == 1 and valve_cmd == 0 and tank_level > 85"
+    reason: "Pump filling a nearly full tank with the outlet closed"
+    source: "mini-HAZOP H02 (rule-sources.md IL1)"
+  - id: IL2
+    deny: "valve_cmd == 1 and dose_cmd == 0"
+    reason: "Transferring untreated water to the clear-water tank (dosing off)"
+    source: "mini-HAZOP H22 (rule-sources.md IL2)"
+
+approval_required: [plc_run]          # stopping the controller always needs a human
+
+simulate_before_write: [pump_cmd, pump_speed, valve_cmd, level_setpoint, dose_setpoint, dose_cmd]
+
+simulation:
+  horizon_s: 60
+  step_s: 0.5
+  param_uncertainty: 0.1   # fill/drain rates may be 10% off the datasheet; the worst case counts
+  safe_range:
+    tank_level:  { min: 5, max: 95 }   # raw tank: below 5% the transfer line runs dry
+    clear_level: { min: 5, max: 95 }   # clear-water tank: below 5% the town loses pressure (H24); above 95% it overflows (H23)
+    clear_ppm:   { min: 40, max: 200 } # under 40 ppm under-treated (H22); above 200 unsafe to drink (H21)
+
+reads:
+  unmapped: allow       # allow (counted as probing, audited) | deny (Modbus exception 2). Reads never change the plant.
+
+alarms:
+  window_s: 60
+  max_blocked: 5        # more blocked commands than this in the window -> attack alarm
+  max_writes: 30        # more writes than this in the window -> burst alarm
+  max_probes: 20        # more distinct unknown addresses/nodes/function codes than this -> scan alarm

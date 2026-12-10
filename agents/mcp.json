@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "plant-modbus-gate": {
+      "command": ".venv/bin/python",
+      "args": ["-m", "agents.plant_mcp", "--protocol", "modbus", "--port", "5502"],
+      "cwd": "."
+    },
+    "plant-opcua-gate": {
+      "command": ".venv/bin/python",
+      "args": ["-m", "agents.plant_mcp", "--protocol", "opcua", "--url", "opc.tcp://127.0.0.1:4840/safety-gate/"],
+      "cwd": "."
+    }
+  }
+}

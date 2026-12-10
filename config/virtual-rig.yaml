@@ -1,0 +1,39 @@
+# Virtual rig: the simulator with the imperfections of real hardware, for working on
+# Stages 7-9 without the rig. Same ports as sim.yaml (run one or the other). The Gate's
+# model still uses the datasheet rates below; `realism` is what the plant really does.
+tag_map: config/tags-single.yaml
+rules: config/rules-single.yaml
+
+plant:
+  host: 127.0.0.1
+  port: 5020
+  lab_port: 5021      # experiment control (reset/state), localhost only, never given to agents
+
+gate:
+  listen_host: 127.0.0.1
+  listen_port: 5502
+  opcua_endpoint: opc.tcp://127.0.0.1:4840/safety-gate/   # OPC UA front-end; remove to disable
+  audit_db: data/audit-virtual.sqlite
+  poll_interval_s: 0.5
+  approval_timeout_s: 60
+  approver: deny     # deny = no human on duty (experiments); queue = data/approvals.sqlite (CLI, Telegram bot, dashboard)
+  approvals_db: data/approvals-virtual.sqlite
+
+# Lab "datasheet" values (partner task T1.1 documents where each comes from).
+# The simulator and the Gate's process model share these constants.
+physics:
+  fill_rate_pct_s: 0.5     # tank level rise per second at 100% pump speed
+  drain_rate_pct_s: 0.3    # tank level fall per second with outlet valve open
+  sis_trip_level: 98       # independent high-level trip (stands in for the SIS)
+  initial_level: 50
+  initial_setpoint: 70
+  initial_pump_speed: 50
+  realism:
+    seed: 7
+    sensor_noise_sd: 0.6        # % : ripple and sloshing on the level transmitter
+    actuator_delay_s: 1.0       # pump spin-up, valve opening, time-proportioning period
+    drain_law: torricelli       # gravity drain: faster when full, slower when nearly empty
+    drain_ref_level: 50         # the datasheet drain rate holds at 50 %
+    pump_exponent: 1.15         # flow is not quite linear in pump speed
+    fill_scale: 0.92            # the real pump is 8 % weaker than the datasheet
+    drain_scale: 1.06           # the needle valve is set 6 % more open

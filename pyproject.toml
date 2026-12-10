@@ -1,0 +1,49 @@
+[project]
+name = "safety-gate"
+version = "0.6.0"
+description = "A protocol-aware guard between AI agents and industrial controllers: rules, a process model, deny-by-default and human approval for every write."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+    "Topic :: System :: Networking :: Firewalls",
+    "Intended Audience :: Science/Research",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["graphify-out", "eval/runs", "plc", "*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "ASYNC", "S", "SIM", "RUF"]
+ignore = [
+    "E501",    # long lines: the formatter is not enforced; tables and messages read better unwrapped
+    "S101",    # assert is how pytest checks
+    "S311",    # random is for simulated sensor noise, not for secrets
+    "S603", "S607",  # subprocess calls with fixed argument lists (launcher, tests)
+    "S608",    # SQL is built from whitelisted fields; values are always bound (console/query.py)
+    "SIM105", "SIM108", "SIM102", "SIM117",
+    "RUF001", "RUF002", "RUF003",  # unicode dashes and symbols in text are intended
+    "RUF059",  # unused unpacked names document the tuple shape
+    "B905",    # zip() without strict: lengths are equal by construction
+    "UP031",
+    "RUF005",  # list + list is clearer than unpacking for SQL parameter lists
+    "ASYNC109",  # explicit timeout arguments are part of the public helpers
+    "S104",    # binding to all interfaces happens only when an operator passes it explicitly
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "B011", "ASYNC"]
+"eval/*" = ["S"]
+"tools/*" = ["S"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["gate", "agents", "console", "plant", "eval", "tools", "demo", "gatebox"]

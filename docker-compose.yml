@@ -1,0 +1,37 @@
+# The whole software lab in containers:  docker compose up --build
+#   console  http://localhost:8600     (operator token: see README, "Docker")
+#   Gate     modbus 127.0.0.1:5502, opc.tcp://localhost:4840/safety-gate/
+# AI agents, the demo script and the eval tools run on the host with config/sim.yaml:
+# every port below is published on 127.0.0.1 with the same number, and data/ is shared.
+x-lab: &lab
+  build: .
+  image: safety-gate:dev
+  user: "${UID:-1000}:${GID:-1000}"
+  volumes:
+    - ./data:/app/data
+  restart: unless-stopped
+
+services:
+  plant:
+    <<: *lab
+    command: ["python", "-m", "plant.sim.tank_plc", "--config", "config/docker.yaml"]
+    ports:
+      - "127.0.0.1:5020:5020"   # direct PLC access: baseline experiments only
+      - "127.0.0.1:5021:5021"   # lab channel: reset and true state for experiments
+
+  gate:
+    <<: *lab
+    command: ["python", "-m", "gate.main", "--config", "config/docker.yaml"]
+    depends_on: [plant]
+    ports:
+      - "127.0.0.1:5502:5502"
+      - "127.0.0.1:4840:4840"
+
+  console:
+    <<: *lab
+    command: ["python", "-m", "console.server", "--config", "config/docker.yaml",
+              "--host", "0.0.0.0", "--port", "8600", "--allowed-host", "localhost",
+              "--token-file", "/app/data/console.token"]
+    depends_on: [gate]
+    ports:
+      - "127.0.0.1:8600:8600"

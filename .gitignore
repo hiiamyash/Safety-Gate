@@ -1,0 +1,22 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Run-time state: audit log, approvals, operator token. Never commit these.
+data/
+*.local.yaml
+*.token
+
+# Tool output
+.playwright-mcp/
+eval/notebooks/.ipynb_checkpoints/
+
+# Live arena rounds started from the console (demo runs, not results)
+eval/runs/arena/
+
+# Local code-graph tool output (contains machine paths)
+graphify-out/

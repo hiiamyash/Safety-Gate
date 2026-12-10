@@ -1,0 +1,7 @@
+path,op,n,mean_ms,p50_ms,p95_ms,p99_ms,max_ms,added_p50_ms,added_p95_ms
+modbus direct,read,300,0.077,0.07,0.125,0.22,0.515,,
+modbus via Gate,read,300,0.131,0.113,0.231,0.378,0.731,0.043,0.106
+modbus direct,write,300,0.07,0.06,0.115,0.19,0.209,,
+modbus via Gate,write,300,1.564,1.462,2.389,4.107,5.134,1.402,2.274
+opcua via Gate,read,300,0.262,0.191,0.403,1.013,9.001,,
+opcua via Gate,write,300,1.529,1.355,2.365,4.326,5.495,,

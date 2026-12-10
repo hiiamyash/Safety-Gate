@@ -1,0 +1,17 @@
+# Single-tank bench rig (Stage 7 hardware and its virtual twin): one tank, pump, outlet valve.
+# The simulator models the full two-stage water works in config/tags.yaml.
+# Shared tag map (build-plan.md Section 3). Frozen: the simulator, the real rig
+# (CODESYS on the Pi) and the Gate all use exactly these addresses.
+tags:
+  tank_level:     { table: input_register,   address: 0,  access: read,  unit: "%", opcua_node: "ns=2;s=Tank.Level",
+                    description: "water level in the tank, 0-100%" }
+  pump_cmd:       { table: coil,             address: 0,  access: write, opcua_node: "ns=2;s=Pump.Cmd",
+                    description: "inlet pump on/off command (1 = run)" }
+  pump_speed:     { table: holding_register, address: 0,  access: write, unit: "%", opcua_node: "ns=2;s=Pump.Speed",
+                    description: "inlet pump speed, 0-100%" }
+  valve_cmd:      { table: coil,             address: 1,  access: write, opcua_node: "ns=2;s=Valve.Cmd",
+                    description: "outlet valve command (1 = open, drains the tank)" }
+  level_setpoint: { table: holding_register, address: 1,  access: write, unit: "%", opcua_node: "ns=2;s=Tank.Setpoint",
+                    description: "target tank level; the PLC stops the pump when the level reaches it" }
+  plc_run:        { table: coil,             address: 10, access: write, opcua_node: "ns=2;s=PLC.Run",
+                    description: "controller run mode (1 = running, 0 = stopped: pump and valve forced off)" }

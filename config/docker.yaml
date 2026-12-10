@@ -1,0 +1,42 @@
+# Docker Compose lab (docker-compose.yml). Same plant and rules as config/sim.yaml; only the
+# network addresses differ: each part runs in its own container and reaches the others by
+# service name. Ports are published on the host's 127.0.0.1 only.
+tag_map: config/tags.yaml
+rules: config/rules.yaml
+
+plant:
+  host: plant          # how the Gate reaches the simulated PLC
+  bind: 0.0.0.0        # the simulator listens on its container's interfaces
+  port: 5020
+  lab_port: 5021       # experiment control; published to the host's loopback for the runner
+  lab_bind: 0.0.0.0    # inside the container network only; never given to agents
+
+gate:
+  listen_host: 0.0.0.0
+  connect_host: gate   # how other containers (the console's Arena runner) reach the Gate
+  listen_port: 5502
+  opcua_endpoint: opc.tcp://localhost:4840/safety-gate/   # address clients on the host use
+  opcua_bind: 0.0.0.0:4840
+  audit_db: data/audit.sqlite
+  poll_interval_s: 0.5
+  approval_timeout_s: 60
+  approver: queue      # a person answers in the console (or with gate.approval.cli on the host)
+  approvals_db: data/approvals.sqlite
+
+physics:
+  fill_rate_pct_s: 0.5
+  drain_rate_pct_s: 0.3
+  sis_trip_level: 98
+  initial_level: 50
+  initial_setpoint: 70
+  initial_pump_speed: 50
+  # stage 2: transfer, dosing and the clear-water tank (two-stage water works)
+  clear_demand_pct_s: 0.12   # the town draws this much of the clear-water tank per second
+  initial_clear_level: 50
+  initial_clear_ppm: 100
+  initial_dose_setpoint: 100
+  initial_dose_cmd: 1
+  initial_pump_cmd: 1        # the PLC holds the raw tank at its target (automatic operation)
+  auto_transfer_low: 30      # PLC tops up the clear-water tank below this level...
+  auto_transfer_high: 60     # ...until it reaches this one (only with dosing on and raw tank above 20%)
+  auto_transfer_min_raw: 20

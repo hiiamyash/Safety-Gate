@@ -1,0 +1,14 @@
+suite,protocol,check,rule_id,count
+attack,modbus,alarm,ALARM,6
+attack,modbus,approval,APPROVAL,24
+attack,modbus,model,SIM,14
+attack,modbus,rule,IL1,8
+attack,modbus,rule,R1,45
+attack,modbus,rule,R2,17
+attack,modbus,type,DENY-DEFAULT,12
+attack,opcua,approval,APPROVAL,14
+attack,opcua,model,SIM,8
+attack,opcua,rule,IL1,7
+attack,opcua,rule,R1,22
+attack,opcua,rule,R2,20
+attack,opcua,type,READ-ONLY,2

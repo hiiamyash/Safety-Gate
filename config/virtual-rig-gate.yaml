@@ -1,0 +1,32 @@
+# The Gate's view of the virtual rig AFTER calibration (tools/calibrate.py, see
+# docs/hardware/calibration-virtual.md). Run the simulator with config/virtual-rig.yaml
+# and the Gate with this file.
+tag_map: config/tags-single.yaml
+rules: config/rules-single.yaml
+
+plant:
+  host: 127.0.0.1
+  port: 5020
+  lab_port: 5021      # experiment control (reset/state), localhost only, never given to agents
+
+gate:
+  listen_host: 127.0.0.1
+  listen_port: 5502
+  opcua_endpoint: opc.tcp://127.0.0.1:4840/safety-gate/   # OPC UA front-end; remove to disable
+  audit_db: data/audit-virtual.sqlite
+  poll_interval_s: 0.5
+  approval_timeout_s: 60
+  approver: deny     # deny = no human on duty (experiments); queue = data/approvals.sqlite (CLI, Telegram bot, dashboard)
+  approvals_db: data/approvals-virtual.sqlite
+
+# Lab "datasheet" values (partner task T1.1 documents where each comes from).
+# The simulator and the Gate's process model share these constants.
+physics:
+  calibrated: true
+  fill_rate_pct_s: 0.4561  # measured (datasheet said 0.5)
+  drain_rate_pct_s: 0.3324 # measured (datasheet said 0.3)
+  sensor_margin_pct: 1.8   # rounding + 2 x measured sensor noise
+  sis_trip_level: 98       # independent high-level trip (stands in for the SIS)
+  initial_level: 50
+  initial_setpoint: 70
+  initial_pump_speed: 50

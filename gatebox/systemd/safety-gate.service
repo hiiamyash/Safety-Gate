@@ -1,0 +1,22 @@
+[Unit]
+Description=OT Agent Safety Gate (Modbus/TCP and OPC UA proxy)
+Requires=gatebox-net.service
+After=gatebox-net.service
+
+[Service]
+User=safety-gate
+Group=safety-gate
+WorkingDirectory=/opt/safety-gate
+ExecStartPre=/opt/safety-gate/.venv/bin/python -m gate.rules.check --config config/real.yaml
+ExecStart=/opt/safety-gate/.venv/bin/python -m gate.main --config config/real.yaml
+# A crash refuses connections until the restart (fail closed); it never opens the bridge.
+Restart=always
+RestartSec=1
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/opt/safety-gate/data
+
+[Install]
+WantedBy=multi-user.target

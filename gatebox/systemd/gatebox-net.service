@@ -1,0 +1,17 @@
+[Unit]
+Description=Safety Gate box network (firewall, then bridge)
+DefaultDependencies=no
+Wants=network-pre.target
+Before=network-pre.target safety-gate.service
+After=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+EnvironmentFile=/etc/safety-gate/gatebox.env
+Environment=RENDERED=/run/gatebox.nft
+ExecStart=/opt/safety-gate/gatebox/up.sh
+ExecStop=/opt/safety-gate/gatebox/down.sh
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,59 @@
+#!/usr/sbin/nft -f
+# Safety Gate box firewall. Rendered by gatebox/up.sh from gatebox.nft.in: edit the
+# template, not the rendered copy.
+#
+# The box is a transparent bridge (br0) between the AI/IT side (AI_PORT) and the PLC
+# (PLC_PORT). Clients keep using the PLC's own address. Modbus/TCP (502) and OPC UA (4840)
+# sent to that address are taken off the bridge and redirected to the Gate on this box.
+# Nothing else crosses the bridge, so the Gate is the only way to reach the PLC.
+# If the Gate is not running, the redirected connections are refused: fail closed.
+
+define AI_PORT     = "@AI_PORT@"
+define PLC_PORT    = "@PLC_PORT@"
+define PLC_IP      = @PLC_IP@
+define BR_MAC      = @BR_MAC@
+define MGMT        = "@MGMT@"
+define GATE_MODBUS = @GATE_MODBUS@
+define GATE_OPCUA  = @GATE_OPCUA@
+
+table bridge gatebox
+delete table bridge gatebox
+table bridge gatebox {
+    chain prerouting {
+        type filter hook prerouting priority -300; policy accept;
+        # Industrial traffic for the PLC goes up to this machine (the Gate), not across.
+        iifname $AI_PORT ip daddr $PLC_IP tcp dport { 502, 4840 } meta pkttype set host ether daddr set $BR_MAC accept
+    }
+    chain forward {
+        type filter hook forward priority 0; policy drop;
+        # Only address resolution crosses between the two sides. Everything else is
+        # dropped: no programming port, web page, SSH or second protocol on the PLC is
+        # reachable from the AI/IT side.
+        ether type arp accept
+        limit rate 5/second log prefix "gatebox drop: "
+    }
+}
+
+table inet gatebox
+delete table inet gatebox
+table inet gatebox {
+    chain prerouting {
+        type nat hook prerouting priority dstnat; policy accept;
+        iifname "br0" ip daddr $PLC_IP tcp dport 502 redirect to :$GATE_MODBUS
+        iifname "br0" ip daddr $PLC_IP tcp dport 4840 redirect to :$GATE_OPCUA
+    }
+    chain input {
+        type filter hook input priority filter; policy drop;
+        iif lo accept
+        ct state invalid drop
+        ct state established,related accept
+        # From the bridge only connections that were redirected from the PLC's address.
+        iifname "br0" tcp dport { $GATE_MODBUS, $GATE_OPCUA } ct status dnat accept
+        # Administration only on the separate management interface.
+        iifname $MGMT tcp dport 22 accept
+        iifname $MGMT icmp type echo-request limit rate 5/second accept
+    }
+    chain forward {
+        type filter hook forward priority filter; policy drop;
+    }
+}

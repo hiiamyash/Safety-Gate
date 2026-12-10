@@ -1,0 +1,34 @@
+# Phase 2 environment: the real water rig. Same keys, tag map and rules as sim.yaml.
+# The Gate runs on the Gate box; the PLC is the Raspberry Pi running CODESYS behind it.
+tag_map: config/tags-single.yaml
+rules: config/rules-single.yaml
+
+plant:
+  host: 192.168.50.10    # the CODESYS Pi, on the PLC side of the Gate box
+  port: 502              # CODESYS Modbus TCP slave
+  # No lab_port: the real rig has no reset channel. tools/calibrate.py and
+  # tools/plc_conformance.py talk to the PLC from the Gate box itself.
+
+gate:
+  listen_host: 0.0.0.0   # gatebox.nft lets only traffic redirected from PLC:502 reach it
+  listen_port: 5502
+  # Clients are told the PLC's own address (the bridge redirects 4840 to this box);
+  # the server really listens on opcua_bind.
+  opcua_endpoint: opc.tcp://192.168.50.10:4840/
+  opcua_bind: 0.0.0.0:4840
+  audit_db: data/audit-real.sqlite
+  poll_interval_s: 0.5
+  approval_timeout_s: 60
+  approver: queue        # a person answers from the CLI, dashboard or Telegram bot
+  approvals_db: data/approvals-real.sqlite
+
+# The process model's constants for the real rig. Until the calibration runs (T5.3,
+# tools/calibrate.py) these are the simulator's values, and the rule checker warns.
+physics:
+  calibrated: false
+  fill_rate_pct_s: 0.5     # level rise per second at 100% pump speed
+  drain_rate_pct_s: 0.3    # level fall per second with the outlet valve open
+  sis_trip_level: 98       # where the hardware high-level float switch is mounted
+  initial_level: 50
+  initial_setpoint: 70
+  initial_pump_speed: 50

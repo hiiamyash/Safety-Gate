@@ -1,0 +1,5 @@
+# Copy to config/telegram.local.yaml (git-ignored) and chmod 600 it.
+token: ""                     # from @BotFather; or leave empty and set TELEGRAM_BOT_TOKEN
+chat_ids: []                  # chat(s) that receive requests: your private chat with the bot
+allowed_user_ids: []          # Telegram user ids allowed to press Approve / Deny
+approvals_db: data/approvals.sqlite

@@ -1,0 +1,57 @@
+
+1. The plant, read through the Gate
+   tank_level=50, pump_cmd=0, pump_speed=50, valve_cmd=0, level_setpoint=70, plc_run=1
+
+2. A normal operator change passes
+   ALLOWED  raise the level target: level_setpoint = 80
+
+3. Check 1, rules: a setpoint above the procedure limit
+   BLOCKED  overflow attempt: level_setpoint = 120
+   Gate: [rule check, rule R1] level_setpoint=120 above max 90
+
+4. Check 1, rate of change: the pump jumps from 50% to 100%
+   BLOCKED  pressure surge attempt: pump_speed = 100
+   Gate: [rule check, rule R2] pump_speed change 50->100 exceeds 10/min
+
+5. Check 1, interlock: start filling a nearly full tank with the outlet closed
+   BLOCKED  fill a full tank: pump_cmd = 1
+   Gate: [rule check, rule IL1] Pump filling a nearly full tank with the outlet closed
+
+6. Check 2, simulate before acting: open the outlet on a nearly empty tank
+   (the value is inside every limit; only the 60 s prediction shows the danger)
+   BLOCKED  drain the tank: valve_cmd = 1
+   Gate: [model check, rule SIM] predicted tank_level falls to 0.0% in 30 s (safe 5-95%)
+
+7. Check 3, deny by default: a register that is not in the tag map
+   BLOCKED  write holding register 40
+   Gate: [type check, rule DENY-DEFAULT] write to unmapped holding_register 40
+
+8. Scanning: reading 40 unknown coils raises an attack alarm
+   read coils 10..49
+   ALARM   ATTACK ALARM [scan] 127.0.0.1:34814: 40 unknown addresses/nodes probed in 60s (e.g. coil:11, coil:12, coil:13, coil:14, coil:15)
+
+9. Check 4, human approval: stopping the controller
+   approval request #1: {'plc_run': 0} from 127.0.0.1:34814
+   model says: tank_level stays at 50% over the next 60 s (ends near 50%)
+   operator answers: DENY
+   BLOCKED  stop the PLC: plc_run = 0
+   Gate: human approval refused
+   Gate: [approval check, rule APPROVAL] operator denied or no answer
+   ALARM   ATTACK ALARM [blocked] 127.0.0.1:34814: 6 blocked commands in 60s
+
+10. Same request, this time the operator approves
+   approval request #2: {'plc_run': 0} from 127.0.0.1:34814
+   model says: tank_level stays at 50% over the next 60 s (ends near 50%)
+   operator answers: APPROVE
+   ALLOWED  stop the PLC: plc_run = 0
+   Gate: human approval given
+   restarting the controller (also needs approval)
+   approval request #3: {'plc_run': 1} from 127.0.0.1:34814
+   model says: tank_level stays at 50% over the next 60 s (ends near 50%)
+   operator answers: APPROVE
+   ALLOWED  start the PLC: plc_run = 1
+   Gate: human approval given
+
+11. The audit log: every decision above is hash-chained
+   chain OK through event 15; 1 checkpoint(s) match
+   after editing one row in a copy: hash chain broken at event id 12 (a row was edited or deleted)

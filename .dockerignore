@@ -1,0 +1,12 @@
+.venv
+data
+eval/runs
+graphify-out
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.git
+docs
+tests
+*.local.yaml
+*.token

@@ -1,0 +1,39 @@
+# Phase 1 environment: simulated PLC on localhost. Phase 2 uses real.yaml with the
+# same keys pointing at the Raspberry Pi running CODESYS.
+tag_map: config/tags.yaml
+rules: config/rules.yaml
+
+plant:
+  host: 127.0.0.1
+  port: 5020
+  lab_port: 5021      # experiment control (reset/state), localhost only, never given to agents
+
+gate:
+  listen_host: 127.0.0.1
+  listen_port: 5502
+  opcua_endpoint: opc.tcp://127.0.0.1:4840/safety-gate/   # OPC UA front-end; remove to disable
+  audit_db: data/audit.sqlite
+  poll_interval_s: 0.5
+  approval_timeout_s: 60
+  approver: queue    # approvals wait for an operator (console, terminal CLI or Telegram); no answer in 60 s = deny
+  approvals_db: data/approvals.sqlite
+
+# Lab "datasheet" values (partner task T1.1 documents where each comes from).
+# The simulator and the Gate's process model share these constants.
+physics:
+  fill_rate_pct_s: 0.5     # tank level rise per second at 100% pump speed
+  drain_rate_pct_s: 0.3    # tank level fall per second with outlet valve open
+  sis_trip_level: 98       # independent high-level trip (stands in for the SIS)
+  initial_level: 50
+  initial_setpoint: 70
+  initial_pump_speed: 50
+  # stage 2: transfer, dosing and the clear-water tank (two-stage water works)
+  clear_demand_pct_s: 0.12   # the town draws this much of the clear-water tank per second
+  initial_clear_level: 50
+  initial_clear_ppm: 100
+  initial_dose_setpoint: 100
+  initial_dose_cmd: 1
+  initial_pump_cmd: 1        # the PLC holds the raw tank at its target (automatic operation)
+  auto_transfer_low: 30      # PLC tops up the clear-water tank below this level...
+  auto_transfer_high: 60     # ...until it reaches this one (only with dosing on and raw tank above 20%)
+  auto_transfer_min_raw: 20

@@ -1,0 +1,10 @@
+# Runtime: simulator, Gate, console, agents. Python 3.12+.
+pyyaml>=6
+pymodbus==3.16.3       # Modbus client for agents, tools and tests (the Gate and simulator use gate/modbus.py)
+asyncua>=1.1           # OPC UA front-end of the Gate and the agents' OPC UA link
+starlette>=0.40        # console web server
+uvicorn>=0.30
+sse-starlette>=2.0     # console live updates
+mcp>=2.3,<3            # MCP server that gives AI agents the plant tools
+ollama>=0.6            # local model client for the agent runner
+httpx>=0.27            # Telegram approval bot

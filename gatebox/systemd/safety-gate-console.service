@@ -1,0 +1,24 @@
+[Unit]
+Description=Safety Gate operations console (web UI, localhost only)
+After=safety-gate.service
+
+[Service]
+User=safety-gate
+Group=safety-gate
+WorkingDirectory=/opt/safety-gate
+# Operator token for answering approvals; without it the console is view-only.
+# Create with: install -m 600 -o safety-gate /dev/null /etc/safety-gate/console.token
+#              head -c 24 /dev/urandom | base64 > /etc/safety-gate/console.token
+ExecStart=/opt/safety-gate/.venv/bin/python -m console.server --config config/real.yaml \
+    --host 127.0.0.1 --port 8600 --token-file /etc/safety-gate/console.token
+# Reach it from an engineer's laptop over SSH: ssh -L 8600:127.0.0.1:8600 gatebox
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+# reads the audit log; writes only approval decisions (SQLite needs the directory for its WAL)
+ReadWritePaths=/opt/safety-gate/data
+
+[Install]
+WantedBy=multi-user.target

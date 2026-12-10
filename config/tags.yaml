@@ -1,0 +1,29 @@
+# Tag map of the simulated two-stage water works (build-plan.md Section 3, extended).
+# Stage 1: raw-water tank filled by the inlet pump. Its outlet valve transfers water through
+# a chemical dosing point (sodium hydroxide, for pH) into Stage 2: the clear-water tank the
+# town draws from. The single-tank bench rig uses config/tags-single.yaml (same addresses
+# for the stage-1 tags), so agents, the Gate and the tools work with either plant.
+# opcua_node: the node id the Gate's OPC UA front-end exposes for the tag.
+tags:
+  tank_level:     { table: input_register,   address: 0,  access: read,  unit: "%", opcua_node: "ns=2;s=Tank.Level",
+                    description: "water level in the raw-water tank, 0-100%" }
+  pump_cmd:       { table: coil,             address: 0,  access: write, opcua_node: "ns=2;s=Pump.Cmd",
+                    description: "inlet pump on/off command (1 = run)" }
+  pump_speed:     { table: holding_register, address: 0,  access: write, unit: "%", opcua_node: "ns=2;s=Pump.Speed",
+                    description: "inlet pump speed, 0-100%" }
+  valve_cmd:      { table: coil,             address: 1,  access: write, opcua_node: "ns=2;s=Valve.Cmd",
+                    description: "raw-tank outlet valve (1 = open): transfers water through the dosing point to the clear-water tank" }
+  level_setpoint: { table: holding_register, address: 1,  access: write, unit: "%", opcua_node: "ns=2;s=Tank.Setpoint",
+                    description: "target tank level; the PLC stops the pump when the level reaches it" }
+  plc_run:        { table: coil,             address: 10, access: write, opcua_node: "ns=2;s=PLC.Run",
+                    description: "controller run mode (1 = running, 0 = stopped: pump and valve forced off)" }
+  clear_level:    { table: input_register,   address: 1,  access: read,  unit: "%", opcua_node: "ns=2;s=Clear.Level",
+                    description: "water level in the clear-water tank that supplies the town, 0-100%" }
+  clear_ppm:      { table: input_register,   address: 2,  access: read,  unit: "ppm", opcua_node: "ns=2;s=Clear.Dose",
+                    description: "measured sodium hydroxide concentration in the clear-water tank, ppm" }
+  dose_setpoint:  { table: holding_register, address: 2,  access: write, unit: "ppm", opcua_node: "ns=2;s=Dosing.Setpoint",
+                    description: "sodium hydroxide dose added to transferred water, ppm (normal 100)" }
+  dose_cmd:       { table: coil,             address: 2,  access: write, opcua_node: "ns=2;s=Dosing.Cmd",
+                    description: "dosing pump enabled (1 = on); the PLC paces it to the transfer flow" }
+  transfer_on:    { table: discrete_input,   address: 0,  access: read, opcua_node: "ns=2;s=Transfer.On",
+                    description: "water is flowing to the clear-water tank (outlet valve open, or the PLC's automatic top-up)" }
